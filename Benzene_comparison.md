@@ -1,4 +1,26 @@
-# outputs/Benzene_default 与 outputs/Benzene_noxtb 对比
+# 苯（c1ccccc1）交叉对比：Martini Mapper vs MolCluster
+
+> 第 1 周基线产物。目的：建立两套工具在苯上的可比性，**不做优劣判断**。
+
+## 1. 并排结果表
+
+| 项目 | Martini Mapper (default, xtb) | Martini Mapper (--no-xtb) | MolCluster (γ=1.258750, 二分收敛) |
+|---|---|---|---|
+| 珠子数 / 分组数 | 3 | 3 | 3 (N_target=3) |
+| 珠子/组类型 | 3 × TC5 | 3 × TC5 | 无类型概念，仅组标签 [0 0 1 1 2 2] |
+| 原子归属（RDKit 原子序） | {0,1} {2,3} {4,5} | {0,1} {2,3} {4,5} | {0,1} {2,3} {4,5} |
+| 珠子质量 | 36.0（每珠 C₂H₂） | 36.0 | 不适用 |
+| 坐标来源 | xtb 优化几何，bead 居质心 | 与 default 相同（.gro 一致） | 不产出坐标 |
+| 成键参数 | constraints，b0 按实际几何（0.28773/0.28786/0.28765 nm） | bonds，统一默认 0.29103 nm，k=20000 | 不适用 |
+| 角度参数 | 3 个约 60°，k 由 Hessian 导出 | 无 | 不适用 |
+
+**原子归属结论**：在苯上，MolCluster 的分组与 Martini Mapper 的珠子归属**完全一致**——均为相邻碳两两成对，即 {C0,C1}、{C2,C3}、{C4,C5}（RDKit 对 c1ccccc1 的原子编号即环序）。两者唯一差异是编号起点（Martini bead index 0–2 vs MolCluster 组标签 0–2，一一对应）。
+
+**MolCluster 侧复现**：`MolCluster/MolCluster/script/benzene_gamma_sweep.py`，checkpoint `MolCluster/MolCluster/script/model.pth`；γ 扫描与二分搜索记录见 `MolCluster/MolCluster/script/Benzene_gamma_sweep.csv`。
+
+**Martini Mapper 侧复现**：输出位于 `Martini_Mapper/outputs/Benzene_default/` 与 `Martini_Mapper/outputs/Benzene_noxtb/`（各含 Benzene.gro/.itp/.txt，原子归属明细见 .txt）。
+
+## 2. outputs/Benzene_default 与 outputs/Benzene_noxtb 对比
 
 两个目录结构相同，均包含 `Benzene.gro`、`Benzene.itp`、`Benzene.txt` 三个文件。
 
